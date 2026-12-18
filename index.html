@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiberEscudo | Delitos Informáticos - 3ro de Bachillerato</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Configuración base y tipografía */
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: linear-gradient(135deg, #06132b 0%, #0b2559 45%, #0d3b8c 100%);
+      color: #f8fafc;
+    }
+
+    /* Fondo Canvas de partículas moleculares */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Efecto Glassmorphism azul y blanco */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(3, 12, 34, 0.35);
+    }
+
+    .glass-white {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 18px 40px rgba(6, 19, 43, 0.28);
+      color: #0f172a;
+    }
+
+    /* Sistema de secciones individuales (NO scroll continuo) */
+    .page-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px) scale(0.99);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .page-section.active {
+      display: block;
+      animation: sectionFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sectionFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Botón de navegación activo */
+    .nav-btn.active {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+    }
+
+    /* Cartas Flip 3D (Sección Información) */
+    .flip-card {
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      transition: transform 0.75s cubic-bezier(0.23, 1, 0.32, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.5rem;
+      overflow: hidden;
+    }
+
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Animación flotante para la ilustración del hacker */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 4.5s ease-in-out infinite;
+    }
+
+    /* Brillo pulsante azul */
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.45)); }
+      50% { filter: drop-shadow(0 0 34px rgba(59, 130, 246, 0.85)); }
+    }
+
+    .hacker-glow {
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    /* Animación del Modal */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-panel {
+      transform: scale(0.92) translateY(16px);
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-backdrop.open .modal-panel {
+      transform: scale(1) translateY(0);
+    }
+
+    /* Scrollbar estilizada para contenido interno de modales o cartas */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="relative antialiased selection:bg-sky-400 selection:text-slate-900">
+
+  <!-- Fondo animado de partículas moleculares -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Barra de navegación superior fija -->
+  <header class="fixed top-0 left-0 right-0 z-40 px-3 sm:px-6 pt-3">
+    <nav class="max-w-7xl mx-auto glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <button onclick="showSection('inicio')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/30 group-hover:scale-105 transition">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 9.5-7 11-3.5-1.5-7-6-7-11V7l7-4z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">CiberEscudo</span>
+          <span class="block text-[11px] font-medium text-sky-200 leading-tight">3ro de Bachillerato • Ecuador</span>
+        </div>
+      </button>
+
+      <!-- Menú Desktop -->
+      <div class="hidden md:flex items-center gap-1.5 bg-slate-900/35 p-1.5 rounded-xl border border-white/10">
+        <button data-nav="inicio" onclick="showSection('inicio')" class="nav-btn active px-4 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white transition">Inicio</button>
+        <button data-nav="informacion" onclick="showSection('informacion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white transition">Información</button>
+        <button data-nav="tipos" onclick="showSection('tipos')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white transition">Tipos de Delitos</button>
+        <button data-nav="prevencion" onclick="showSection('prevencion')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white transition">Prevención</button>
+        <button data-nav="quiz" onclick="showSection('quiz')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-white/85 hover:text-white transition">Quiz</button>
+      </div>
+
+      <!-- Botón Menú Móvil -->
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="Abrir menú">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </nav>
+
+    <!-- Menú desplegable móvil -->
+    <div id="mobile-menu" class="hidden md:hidden max-w-7xl mx-auto mt-2 glass-card rounded-2xl p-2 flex flex-col gap-1">
+      <button data-nav="inicio" onclick="showSection('inicio'); toggleMobileMenu()" class="nav-btn active w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white">Inicio</button>
+      <button data-nav="informacion" onclick="showSection('informacion'); toggleMobileMenu()" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white">Información</button>
+      <button data-nav="tipos" onclick="showSection('tipos'); toggleMobileMenu()" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white">Tipos de Delitos</button>
+      <button data-nav="prevencion" onclick="showSection('prevencion'); toggleMobileMenu()" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white">Prevención</button>
+      <button data-nav="quiz" onclick="showSection('quiz'); toggleMobileMenu()" class="nav-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-white">Quiz</button>
+    </div>
+  </header>
+
+  <!-- Contenedor principal de secciones -->
+  <main class="relative z-10 pt-28 pb-16 px-4 sm:px-6 max-w-7xl mx-auto min-h-screen flex flex-col justify-between">
+
+    <!-- ==================== SECCIÓN 1: INICIO ==================== -->
+    <section id="section-inicio" class="page-section active">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <!-- Texto Hero -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full bg-sky-300 animate-ping"></span>
+            Proyecto Educativo • 3ro de Bachillerato • COIP Ecuador
+          </div>
+
+          <h1 class="text-3xl sm:text-5xl font-extrabold text-white leading-tight tracking-tight">
+            Conoce y evita los
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-white to-blue-300">
+              Delitos Informáticos
+            </span>
+            y sus consecuencias penales
+          </h1>
+
+          <p class="text-blue-100/90 text-base sm:text-lg leading-relaxed max-w-2xl">
+            En el mundo digital, un solo clic puede proteger tu futuro o ponerte en riesgo legal. Esta plataforma interactiva está diseñada especialmente para estudiantes de <strong>3ro de Bachillerato</strong>, con el fin de instruir sobre los delitos cibernéticos más comunes, cómo prevenirlos y qué sanciones establece el <strong>Código Orgánico Integral Penal (COIP) de Ecuador</strong>.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="showSection('informacion')" class="px-6 py-3.5 rounded-xl bg-white text-blue-900 font-bold shadow-xl shadow-blue-950/30 hover:bg-sky-50 hover:-translate-y-0.5 transition flex items-center gap-2">
+              Explorar temas
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+            <button onclick="showSection('quiz')" class="px-6 py-3.5 rounded-xl bg-blue-600/80 hover:bg-blue-500 text-white font-bold border border-sky-300/40 shadow-lg hover:-translate-y-0.5 transition flex items-center gap-2">
+              Ir al Quiz (10 preguntas)
+            </button>
+          </div>
+        </div>
+
+        <!-- Ilustración SVG artística de persona con capucha / buso estilo hacker -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 flex items-center justify-center overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-40 h-40 bg-sky-400/30 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-40 h-40 bg-blue-600/40 rounded-full blur-3xl"></div>
+
+            <!-- SVG Hacker encapuchado -->
+            <svg viewBox="0 0 360 360" class="w-full h-auto animate-float hacker-glow relative z-10" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="hoodGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#1e3a8a"/>
+                  <stop offset="50%" stop-color="#0f172a"/>
+                  <stop offset="100%" stop-color="#020617"/>
+                </linearGradient>
+                <linearGradient id="trimGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#7dd3fc"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+                <radialGradient id="faceShadow" cx="50%" cy="45%" r="55%">
+                  <stop offset="0%" stop-color="#020617"/>
+                  <stop offset="100%" stop-color="#0b1530"/>
+                </radialGradient>
+                <linearGradient id="laptopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e0f2fe"/>
+                  <stop offset="100%" stop-color="#38bdf8"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Círculo de escaneo cibernético de fondo -->
+              <circle cx="180" cy="175" r="142" fill="none" stroke="rgba(125,211,252,0.22)" stroke-width="2" stroke-dasharray="10 8"/>
+              <circle cx="180" cy="175" r="118" fill="rgba(14,165,233,0.08)" stroke="rgba(56,189,248,0.35)" stroke-width="1.5"/>
+
+              <!-- Hombros / Buso con capucha -->
+              <path d="M55 320 C62 252, 95 215, 136 204 L224 204 C265 215, 298 252, 305 320 Z" fill="url(#hoodGrad)" stroke="url(#trimGlow)" stroke-width="3"/>
+              <!-- Pliegues del buso -->
+              <path d="M108 214 Q118 265 110 318" stroke="rgba(125,211,252,0.25)" stroke-width="2" fill="none"/>
+              <path d="M252 214 Q242 265 250 318" stroke="rgba(125,211,252,0.25)" stroke-width="2" fill="none"/>
+
+              <!-- Capucha exterior -->
+              <path d="M110 212 C95 162, 102 82, 180 68 C258 82, 265 162, 250 212 C230 228, 130 228, 110 212 Z" fill="url(#hoodGrad)" stroke="url(#trimGlow)" stroke-width="3"/>
+
+              <!-- Rostro oculto en las sombras -->
+              <ellipse cx="180" cy="154" rx="48" ry="56" fill="url(#faceShadow)" stroke="#1d4ed8" stroke-width="2"/>
+
+              <!-- Visor / Ojos digitales luminosos -->
+              <path d="M150 150 Q162 143 172 150 Q162 156 150 150 Z" fill="#38bdf8"/>
+              <path d="M188 150 Q198 143 210 150 Q198 156 188 150 Z" fill="#38bdf8"/>
+
+              <!-- Cordones de la capucha -->
+              <path d="M154 208 L148 252" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M206 208 L212 252" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+
+              <!-- Laptop al frente con escudo -->
+              <path d="M88 268 L272 268 L260 326 L100 326 Z" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.5"/>
+              <rect x="98" y="274" width="164" height="44" rx="6" fill="rgba(14,165,233,0.16)"/>
+              <!-- Escudo brillante en la laptop -->
+              <path d="M180 281 L195 288 V298 C195 306 188 312 180 315 C172 312 165 306 165 298 V288 Z" fill="url(#laptopGrad)"/>
+              <path d="M175 298 L179 302 L186 294" stroke="#0c4a6e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+              <!-- Partículas / iconos flotantes alrededor -->
+              <rect x="42" y="102" width="44" height="24" rx="6" fill="rgba(255,255,255,0.12)" stroke="#7dd3fc" stroke-width="1.2"/>
+              <text x="64" y="118" font-size="11" fill="#e0f2fe" text-anchor="middle" font-weight="bold">COIP</text>
+
+              <rect x="272" y="122" width="48" height="24" rx="6" fill="rgba(255,255,255,0.12)" stroke="#7dd3fc" stroke-width="1.2"/>
+              <text x="296" y="138" font-size="11" fill="#e0f2fe" text-anchor="middle" font-weight="bold">0101</text>
+
+              <circle cx="88" cy="196" r="6" fill="#38bdf8"/>
+              <circle cx="272" cy="190" r="5" fill="#93c5fd"/>
+              <circle cx="180" cy="40" r="6" fill="#e0f2fe"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen de temas en tarjetas de acceso rápido -->
+      <div class="mt-12">
+        <h2 class="text-xl sm:text-2xl font-bold text-white mb-5 flex items-center gap-2">
+          <span class="w-2.5 h-6 rounded-full bg-sky-400"></span>
+          Resumen de los temas que verás en este sitio
+        </h2>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div onclick="showSection('informacion')" class="glass-card rounded-2xl p-5 cursor-pointer hover:bg-white/15 hover:-translate-y-1 transition group">
+            <div class="w-11 h-11 rounded-xl bg-sky-400/20 border border-sky-300/30 flex items-center justify-center text-sky-200 mb-4 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">1. Información</h3>
+            <p class="text-sm text-blue-100/80">Cartas 3D que se voltean con conceptos, consecuencias y ejemplos reales.</p>
+          </div>
+
+          <div onclick="showSection('tipos')" class="glass-card rounded-2xl p-5 cursor-pointer hover:bg-white/15 hover:-translate-y-1 transition group">
+            <div class="w-11 h-11 rounded-xl bg-blue-500/25 border border-sky-300/30 flex items-center justify-center text-sky-200 mb-4 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">2. Tipos de Delitos</h3>
+            <p class="text-sm text-blue-100/80">Cajitas interactivas con cada delito informático y su artículo penal del COIP.</p>
+          </div>
+
+          <div onclick="showSection('prevencion')" class="glass-card rounded-2xl p-5 cursor-pointer hover:bg-white/15 hover:-translate-y-1 transition group">
+            <div class="w-11 h-11 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-emerald-200 mb-4 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">3. Prevención</h3>
+            <p class="text-sm text-blue-100/80">Hábitos seguros para proteger tus cuentas, datos y evitar problemas legales.</p>
+          </div>
+
+          <div onclick="showSection('quiz')" class="glass-card rounded-2xl p-5 cursor-pointer hover:bg-white/15 hover:-translate-y-1 transition group">
+            <div class="w-11 h-11 rounded-xl bg-amber-400/20 border border-amber-300/30 flex items-center justify-center text-amber-200 mb-4 group-hover:scale-110 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">4. Quiz + Certificado PDF</h3>
+            <p class="text-sm text-blue-100/80">10 preguntas interactivas con descarga directa de tu certificado en PDF.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 2: INFORMACIÓN (CARTAS 3D FLIP) ==================== -->
+    <section id="section-informacion" class="page-section">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block px-4 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-bold uppercase tracking-wider mb-3">
+          Cartas Interactivas 3D
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Información Clave</h2>
+        <p class="text-blue-100/90 mt-3 text-base sm:text-lg">
+          Toca o haz clic en cada carta para darle la vuelta y descubrir qué son los delitos informáticos, sus consecuencias y ejemplos reales.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-7">
+        <!-- Carta 1: ¿Qué son los delitos informáticos? -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <!-- Frente -->
+            <div class="flip-card-front glass-card p-7 flex flex-col justify-between items-center text-center">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/30 mt-2">
+                <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-2xl font-extrabold text-white mb-2">¿Qué son los Delitos Informáticos?</h3>
+                <p class="text-sky-100/80 text-sm">Concepto fundamental en el entorno digital actual.</p>
+              </div>
+              <div class="w-full py-2.5 rounded-xl bg-white/15 border border-white/25 text-sky-200 text-xs font-bold uppercase tracking-wider">
+                Toca para voltear ↻
+              </div>
+            </div>
+            <!-- Reverso -->
+            <div class="flip-card-back glass-white p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-bold">Definición</span>
+                  <span class="text-blue-600 text-xs font-bold">↻ Volver</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-blue-950 mb-3">¿Qué son?</h3>
+                <p class="text-slate-700 text-sm leading-relaxed mb-3">
+                  Son <strong>acciones ilegales</strong> cometidas mediante computadoras, celulares, redes o internet con el objetivo de robar información, dañar sistemas, suplantar identidades o causar pérdidas económicas.
+                </p>
+                <p class="text-slate-700 text-sm leading-relaxed">
+                  En Ecuador, estos delitos están tipificados y sancionados en el <strong>Código Orgánico Integral Penal (COIP)</strong>.
+                </p>
+              </div>
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 font-medium">
+                No es una "broma": acceder a la cuenta de alguien sin permiso ya es un delito.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carta 2: Consecuencias -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <!-- Frente -->
+            <div class="flip-card-front glass-card p-7 flex flex-col justify-between items-center text-center">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-500/30 mt-2">
+                <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-2xl font-extrabold text-white mb-2">Consecuencias Legales y Personales</h3>
+                <p class="text-sky-100/80 text-sm">Lo que puedes perder si cometes o sufres un ciberdelito.</p>
+              </div>
+              <div class="w-full py-2.5 rounded-xl bg-white/15 border border-white/25 text-sky-200 text-xs font-bold uppercase tracking-wider">
+                Toca para voltear ↻
+              </div>
+            </div>
+            <!-- Reverso -->
+            <div class="flip-card-back glass-white p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold">Impacto</span>
+                  <span class="text-blue-600 text-xs font-bold">↻ Volver</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-blue-950 mb-3">Consecuencias</h3>
+                <ul class="space-y-2.5 text-sm text-slate-700">
+                  <li class="flex items-start gap-2">
+                    <span class="text-blue-600 font-bold">•</span>
+                    <span><strong>Pena de prisión:</strong> Desde 1 hasta 7 años según la gravedad del delito en el COIP.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-blue-600 font-bold">•</span>
+                    <span><strong>Antecedentes penales:</strong> Dificulta conseguir empleo, becas o estudios universitarios.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-blue-600 font-bold">•</span>
+                    <span><strong>Daño económico y emocional:</strong> Pérdida de dinero, acoso y afectación a la reputación.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 font-medium">
+                Toda actividad en internet deja rastro (dirección IP y registros).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carta 3: Ejemplos Reales -->
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <!-- Frente -->
+            <div class="flip-card-front glass-card p-7 flex flex-col justify-between items-center text-center">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-700 flex items-center justify-center shadow-lg shadow-cyan-500/30 mt-2">
+                <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-2xl font-extrabold text-white mb-2">Ejemplos en la Vida Estudiantil</h3>
+                <p class="text-sky-100/80 text-sm">Casos cotidianos que pueden ocurrir en el colegio o redes.</p>
+              </div>
+              <div class="w-full py-2.5 rounded-xl bg-white/15 border border-white/25 text-sky-200 text-xs font-bold uppercase tracking-wider">
+                Toca para voltear ↻
+              </div>
+            </div>
+            <!-- Reverso -->
+            <div class="flip-card-back glass-white p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Casos Reales</span>
+                  <span class="text-blue-600 text-xs font-bold">↻ Volver</span>
+                </div>
+                <h3 class="text-xl font-extrabold text-blue-950 mb-3">Ejemplos comunes</h3>
+                <ul class="space-y-2.5 text-sm text-slate-700">
+                  <li class="flex items-start gap-2">
+                    <span class="text-sky-600 font-bold">•</span>
+                    <span>Adivinar la contraseña del correo institucional de un compañero para cambiar sus notas.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-sky-600 font-bold">•</span>
+                    <span>Crear un perfil falso en Instagram o TikTok usando las fotos y nombre de otra persona.</span>
+                  </li>
+                  <li class="flex items-start gap-2">
+                    <span class="text-sky-600 font-bold">•</span>
+                    <span>Enviar enlaces falsos de "premios gratis" para robar claves bancarias o cuentas de WhatsApp.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 font-medium">
+                Si ves un caso en tu colegio, repórtalo a tus padres o autoridades.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 3: TIPOS DE DELITOS (CAJITAS + MODAL COIP) ==================== -->
+    <section id="section-tipos" class="page-section">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block px-4 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-bold uppercase tracking-wider mb-3">
+          Legislación Penal de Ecuador (COIP)
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Tipos de Delitos Informáticos</h2>
+        <p class="text-blue-100/90 mt-3 text-base sm:text-lg">
+          Haz clic en cada cajita para abrir la descripción detallada, un ejemplo práctico y el <strong>artículo penal correspondiente del COIP</strong>.
+        </p>
+      </div>
+
+      <div id="crimes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Se renderizan dinámicamente con JavaScript -->
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 4: PREVENCIÓN ==================== -->
+    <section id="section-prevencion" class="page-section">
+      <div class="text-center max-w-3xl mx-auto mb-10">
+        <span class="inline-block px-4 py-1 rounded-full bg-emerald-400/20 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-3">
+          Ciberseguridad Práctica
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">¿Cómo prevenirlos?</h2>
+        <p class="text-blue-100/90 mt-3 text-base sm:text-lg">
+          Aplica estas 6 reglas de oro para proteger tu información personal y mantener una conducta digital responsable.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-sky-400/25 border border-sky-300/40 flex items-center justify-center text-sky-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">1. Contraseñas fuertes y únicas</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">Combina letras mayúsculas, minúsculas, números y símbolos. No uses tu fecha de nacimiento ni repitas la misma clave en todas tus redes.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/25 border border-sky-300/40 flex items-center justify-center text-sky-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">2. Verificación en 2 pasos (2FA)</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">Activa la autenticación en dos factores en WhatsApp, Instagram y Gmail. Aunque alguien sepa tu contraseña, no podrá entrar sin tu código.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">3. Cuidado con enlaces (Phishing)</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">Desconfía de mensajes que prometen premios fáciles, recargas gratis o alertas urgentes de bancos. Verifica siempre el remitente y la URL.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-cyan-400/20 border border-cyan-300/40 flex items-center justify-center text-cyan-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">4. Privacidad en redes sociales</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">Configura tus perfiles como privados, no publiques fotos de tu cédula, colegio, dirección exacta ni compartas tu ubicación en tiempo real.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-emerald-400/20 border border-emerald-300/40 flex items-center justify-center text-emerald-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">5. Software original y actualizado</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">Descarga apps solo de tiendas oficiales y mantén tu antivirus actualizado. Los programas piratas suelen incluir virus o spyware oculto.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1 hover:bg-white/15 transition">
+          <div class="w-12 h-12 rounded-xl bg-indigo-400/25 border border-indigo-300/40 flex items-center justify-center text-indigo-200 mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-2">6. Respeto y cultura digital</h3>
+          <p class="text-blue-100/85 text-sm leading-relaxed">No difundas fotos íntimas ni mensajes ofensivos de otras personas. Recuerda: reenviar información privada también tiene consecuencias legales.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECCIÓN 5: QUIZ (10 PREGUNTAS + WHATSAPP) ==================== -->
+    <section id="section-quiz" class="page-section">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="inline-block px-4 py-1 rounded-full bg-white/15 text-sky-200 text-xs font-bold uppercase tracking-wider mb-3">
+            Evaluación Interactiva
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Quiz de Delitos Informáticos</h2>
+          <p class="text-blue-100/90 mt-2">
+            Responde las 10 preguntas y descarga tu certificado oficial en PDF con tu puntaje final (del 1 al 10).
+          </p>
+        </div>
+
+        <!-- Contenedor principal del Quiz -->
+        <div id="quiz-card" class="glass-white rounded-3xl p-6 sm:p-8">
+          <!-- Pantalla de inicio del Quiz -->
+          <div id="quiz-start" class="text-center space-y-5 py-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-lg">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h3 class="text-2xl font-extrabold text-blue-950">¿Listo para poner a prueba lo aprendido?</h3>
+            <p class="text-slate-600 max-w-md mx-auto text-sm sm:text-base">
+              Ingresa tu nombre completo para personalizar tu certificado descargable en PDF al finalizar.
+            </p>
+            <div class="max-w-sm mx-auto">
+              <input id="student-name" type="text" placeholder="Tu nombre y apellido" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-slate-900 font-medium text-center" />
+            </div>
+            <button onclick="startQuiz()" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 text-white font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition">
+              Comenzar Quiz
+            </button>
+          </div>
+
+          <!-- Pantalla de preguntas -->
+          <div id="quiz-question-box" class="hidden space-y-6">
+            <div>
+              <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-blue-900 mb-2">
+                <span id="quiz-progress-text">Pregunta 1 de 10</span>
+                <span id="quiz-score-live" class="px-3 py-1 rounded-full bg-blue-100 text-blue-800">Puntaje: 0</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-sky-400 transition-all duration-300" style="width: 10%"></div>
+              </div>
+            </div>
+
+            <h3 id="quiz-question" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h3>
+
+            <div id="quiz-options" class="grid gap-3"></div>
+
+            <div id="quiz-feedback" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+            <div class="flex justify-end">
+              <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-3 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold transition">
+                Siguiente pregunta →
+              </button>
+            </div>
+          </div>
+
+          <!-- Pantalla de resultados finales + WhatsApp -->
+          <div id="quiz-result" class="hidden text-center space-y-6 py-2">
+            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-xl">
+              <span id="final-score" class="text-3xl font-extrabold">0/10</span>
+            </div>
+
+            <div>
+              <h3 id="result-title" class="text-2xl font-extrabold text-blue-950">¡Quiz Completado!</h3>
+              <p id="result-message" class="text-slate-600 mt-1 text-sm sm:text-base"></p>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5 max-w-md mx-auto text-center space-y-3">
+              <p class="text-sm font-bold text-blue-950">
+                Tu certificado personalizado está listo para descargar en formato PDF.
+              </p>
+              <button onclick="downloadCertificatePDF()" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-700 to-sky-500 hover:from-blue-800 hover:to-sky-600 text-white font-bold shadow-md flex items-center justify-center gap-2 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                Descargar mi Certificado en PDF
+              </button>
+              <p class="text-xs text-slate-600">Se genera automáticamente en tu navegador con tu nombre, calificación y fecha.</p>
+            </div>
+
+            <button onclick="resetQuiz()" class="px-6 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition">
+              Volver a intentar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer discreto -->
+    <footer class="mt-14 text-center text-xs sm:text-sm text-blue-200/70">
+      <p>CiberEscudo • Sitio educativo para estudiantes de 3ro de Bachillerato • Basado en el COIP de Ecuador</p>
+    </footer>
+  </main>
+
+  <!-- Modal para ver detalle de cada Tipo de Delito (COIP) -->
+  <div id="crime-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm" onclick="closeCrimeModal(event)">
+    <div class="modal-panel glass-white rounded-3xl max-w-lg w-full p-6 sm:p-7 relative" onclick="event.stopPropagation()">
+      <button onclick="closeCrimeModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center font-bold transition" aria-label="Cerrar">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-3 mb-4 pr-8">
+        <span id="modal-article-badge" class="px-3.5 py-1 rounded-full bg-blue-700 text-white text-xs font-extrabold tracking-wide"></span>
+        <span id="modal-penalty-badge" class="px-3 py-1 rounded-full bg-sky-100 text-blue-900 text-xs font-bold"></span>
+      </div>
+
+      <h3 id="modal-title" class="text-2xl font-extrabold text-blue-950 mb-3"></h3>
+      <p id="modal-description" class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4"></p>
+
+      <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 mb-5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 mb-1">Ejemplo práctico</h4>
+        <p id="modal-example" class="text-sm text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeCrimeModal()" class="px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       1. FONDO ANIMADO DE PARTÍCULAS MOLECULARES (CANVAS)
+       ============================================================ */
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    const mouse = { x: null, y: null, radius: 130 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initParticles();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.vx = (Math.random() - 0.5) * 0.7;
+        this.vy = (Math.random() - 0.5) * 0.7;
+        this.size = Math.random() * 2.4 + 1.2;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        if (mouse.x !== null && mouse.y !== null) {
+          const dx = this.x - mouse.x;
+          const dy = this.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            this.x += (dx / dist) * force * 1.4;
+            this.y += (dy / dist) * force * 1.4;
+          }
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(186, 230, 253, 0.75)';
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.min(Math.floor((canvas.width * canvas.height) / 14000), 85);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 130) {
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(125, 211, 252, ${(1 - dist / 130) * 0.35})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    resizeCanvas();
+    animateParticles();
+
+    /* ============================================================
+       2. NAVEGACIÓN ENTRE SECCIONES INDIVIDUALES
+       ============================================================ */
+    function showSection(sectionId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('section-' + sectionId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === sectionId);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    /* ============================================================
+       3. DATOS DE TIPOS DE DELITOS (COIP ECUADOR)
+       ============================================================ */
+    const crimesData = [
+      {
+        title: 'Acceso no autorizado',
+        article: 'COIP Art. 234',
+        penalty: '3 a 5 años de prisión',
+        summary: 'Ingresar sin permiso a un sistema informático, red, correo o cuenta ajena.',
+        description: 'Consiste en explotar, acceder o permanecer sin autorización en parte o en la totalidad de un sistema informático, correo electrónico o red privada.',
+        example: 'Ingresar al correo o red social de un compañero usando una clave adivinada o dejada abierta para leer sus mensajes privados.'
+      },
+      {
+        title: 'Apropiación fraudulenta (Phishing)',
+        article: 'COIP Art. 190',
+        penalty: '1 a 3 años de prisión',
+        summary: 'Engañar por medios electrónicos para robar dinero, claves o datos bancarios.',
+        description: 'Se utiliza el engaño, páginas falsas o mensajes fraudulentos para manipular un sistema informático y transferir dinero o apropiarse de bienes ajenos.',
+        example: 'Enviar un enlace falso que imita la página de un banco o billetera digital para capturar usuario y contraseña.'
+      },
+      {
+        title: 'Revelación ilegal de base de datos',
+        article: 'COIP Art. 229',
+        penalty: '1 a 3 años de prisión',
+        summary: 'Difundir o vender información personal protegida sin consentimiento.',
+        description: 'Quien revele, publique o transfiera información registrada en ficheros, archivos o bases de datos personales en perjuicio de un tercero.',
+        example: 'Filtrar en grupos públicos los números de teléfono, direcciones o cédulas de los estudiantes de un curso.'
+      },
+      {
+        title: 'Interceptación ilegal de datos',
+        article: 'COIP Art. 230',
+        penalty: '3 a 5 años de prisión',
+        summary: 'Espiar o capturar comunicaciones y datos privados en una red.',
+        description: 'Interceptar, escuchar, desviar, grabar o registrar datos informáticos o comunicaciones privadas sin orden judicial ni permiso.',
+        example: 'Usar aplicaciones espía en una red Wi-Fi pública para capturar las contraseñas que otras personas envían.'
+      },
+      {
+        title: 'Ataque a la integridad de sistemas',
+        article: 'COIP Art. 232',
+        penalty: '3 a 5 años de prisión',
+        summary: 'Dañar, borrar, infectar con virus o bloquear computadoras y servidores.',
+        description: 'Destruir, dañar, borrar, deteriorar, alterar, suspender o trabar el funcionamiento de un sistema informático o impedir el acceso a los datos.',
+        example: 'Infectar la computadora del laboratorio escolar con un malware o borrar los archivos de un proyecto grupal a propósito.'
+      },
+      {
+        title: 'Suplantación de identidad',
+        article: 'COIP Art. 212',
+        penalty: '1 a 3 años de prisión',
+        summary: 'Hacerse pasar por otra persona en internet para perjudicarla o estafar.',
+        description: 'Suplantar la identidad de una persona para obtener un beneficio para sí o para un tercero, en perjuicio de la víctima.',
+        example: 'Crear una cuenta falsa de WhatsApp o Instagram con la foto de un amigo para pedir dinero prestado a sus familiares.'
+      }
+    ];
+
+    function renderCrimes() {
+      const grid = document.getElementById('crimes-grid');
+      grid.innerHTML = crimesData.map((crime, index) => `
+        <button onclick="openCrimeModal(${index})" class="text-left glass-card rounded-2xl p-6 hover:bg-white/15 hover:-translate-y-1.5 transition group flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-sky-400/25 border border-sky-300/40 text-sky-100 text-xs font-extrabold">${crime.article}</span>
+              <span class="text-sky-200/80 text-xs font-semibold group-hover:translate-x-1 transition">Abrir →</span>
+            </div>
+            <h3 class="text-xl font-extrabold text-white mb-2">${crime.title}</h3>
+            <p class="text-blue-100/85 text-sm leading-relaxed">${crime.summary}</p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-sky-200 font-semibold">
+            <span>Pena estimada:</span>
+            <span>${crime.penalty}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openCrimeModal(index) {
+      const crime = crimesData[index];
+      document.getElementById('modal-article-badge').textContent = crime.article;
+      document.getElementById('modal-penalty-badge').textContent = crime.penalty;
+      document.getElementById('modal-title').textContent = crime.title;
+      document.getElementById('modal-description').textContent = crime.description;
+      document.getElementById('modal-example').textContent = crime.example;
+      document.getElementById('crime-modal').classList.add('open');
+    }
+
+    function closeCrimeModal() {
+      document.getElementById('crime-modal').classList.remove('open');
+    }
+
+    renderCrimes();
+
+    /* ============================================================
+       4. QUIZ INTERACTIVO (10 PREGUNTAS) + WHATSAPP
+       ============================================================ */
+    const quizQuestions = [
+      {
+        q: '1. ¿Qué es un delito informático?',
+        options: [
+          'Un juego en línea para aprender programación.',
+          'Una acción ilegal realizada mediante dispositivos o redes para dañar, robar o engañar.',
+          'Olvidar la contraseña del correo personal.',
+          'Actualizar el sistema operativo del celular.'
+        ],
+        correct: 1
+      },
+      {
+        q: '2. ¿Qué ley en Ecuador sanciona los delitos informáticos?',
+        options: [
+          'Código Orgánico Integral Penal (COIP).',
+          'Ley de Tránsito.',
+          'Reglamento Deportivo Escolar.',
+          'No existen leyes en Ecuador para internet.'
+        ],
+        correct: 0
+      },
+      {
+        q: '3. ¿Qué artículo del COIP sanciona el acceso no autorizado a sistemas informáticos?',
+        options: ['Artículo 234', 'Artículo 50', 'Artículo 10', 'Artículo 399'],
+        correct: 0
+      },
+      {
+        q: '4. ¿Cuál de los siguientes es un ejemplo de Phishing?',
+        options: [
+          'Usar contraseñas con letras y números.',
+          'Enviar un enlace falso de un banco para robar claves.',
+          'Activar la verificación en dos pasos.',
+          'Cerrar sesión en una computadora pública.'
+        ],
+        correct: 1
+      },
+      {
+        q: '5. ¿Qué delito comete alguien que crea un perfil falso con las fotos de otra persona para pedir dinero?',
+        options: [
+          'Suplantación de identidad (Art. 212).',
+          'Uso libre de imagen.',
+          'Broma digital sin sanciones.',
+          'Actualización de perfil.'
+        ],
+        correct: 0
+      },
+      {
+        q: '6. ¿Para qué sirve la verificación en dos pasos (2FA)?',
+        options: [
+          'Para hacer el internet más lento.',
+          'Para borrar tus contactos automáticamente.',
+          'Para añadir una capa extra de seguridad pidiendo un código adicional.',
+          'Para compartir tu contraseña con amigos.'
+        ],
+        correct: 2
+      },
+      {
+        q: '7. ¿Qué artículo del COIP sanciona el ataque a la integridad de sistemas informáticos (dañar o infectar equipos)?',
+        options: ['Artículo 232', 'Artículo 15', 'Artículo 101', 'Artículo 88'],
+        correct: 0
+      },
+      {
+        q: '8. ¿Cuál es una buena práctica para proteger tu privacidad en redes sociales?',
+        options: [
+          'Publicar fotos de tu cédula de identidad.',
+          'Compartir tu ubicación en tiempo real siempre.',
+          'Configurar tu cuenta como privada y no compartir datos sensibles.',
+          'Usar la misma contraseña en todas las apps.'
+        ],
+        correct: 2
+      },
+      {
+        q: '9. ¿Qué ocurre al revelar ilegalmente una base de datos con información personal (Art. 229)?',
+        options: [
+          'Se premia al usuario por compartir.',
+          'Puede sancionarse con pena privativa de libertad de 1 a 3 años.',
+          'No tiene ninguna consecuencia legal.',
+          'Solo se elimina la cuenta.'
+        ],
+        correct: 1
+      },
+      {
+        q: '10. ¿Qué debes hacer si eres víctima de un ciberdelito o extorsión digital?',
+        options: [
+          'Pagar inmediatamente sin contarle a nadie.',
+          'Enviar tus contraseñas para que te dejen en paz.',
+          'Guardar evidencias (capturas) y pedir ayuda a tus padres o autoridades.',
+          'Vengarte atacando al agresor.'
+        ],
+        correct: 2
+      }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+    let studentName = 'Estudiante';
+
+    function startQuiz() {
+      const nameInput = document.getElementById('student-name').value.trim();
+      studentName = nameInput || 'Estudiante de 3ro BGU';
+      currentQ = 0;
+      score = 0;
+
+      document.getElementById('quiz-start').classList.add('hidden');
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-question-box').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = quizQuestions[currentQ];
+      document.getElementById('quiz-progress-text').textContent = `Pregunta ${currentQ + 1} de ${quizQuestions.length}`;
+      document.getElementById('quiz-score-live').textContent = `Puntaje: ${score}`;
+      document.getElementById('quiz-progress-bar').style.width = `${((currentQ + 1) / quizQuestions.length) * 100}%`;
+      document.getElementById('quiz-question').textContent = q.q;
+
+      const optionsBox = document.getElementById('quiz-options');
+      optionsBox.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-500 hover:bg-blue-50 text-slate-800 font-medium text-sm sm:text-base transition';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(idx, btn);
+        optionsBox.appendChild(btn);
+      });
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+    }
+
+    function selectAnswer(selectedIdx, btn) {
+      const q = quizQuestions[currentQ];
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach(b => (b.disabled = true));
+
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200', 'bg-red-50', 'text-red-800', 'border-red-200');
+
+      if (selectedIdx === q.correct) {
+        score++;
+        btn.classList.remove('border-slate-200', 'bg-white');
+        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+        feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        feedback.textContent = '¡Correcto! Muy bien.';
+      } else {
+        btn.classList.remove('border-slate-200', 'bg-white');
+        btn.classList.add('border-red-500', 'bg-red-50', 'text-red-900');
+        allBtns[q.correct].classList.remove('border-slate-200', 'bg-white');
+        allBtns[q.correct].classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'font-bold');
+        feedback.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-200');
+        feedback.textContent = 'Respuesta incorrecta. La opción correcta ha sido marcada en verde.';
+      }
+
+      document.getElementById('quiz-score-live').textContent = `Puntaje: ${score}`;
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = currentQ === quizQuestions.length - 1 ? 'Ver puntaje final →' : 'Siguiente pregunta →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentQ++;
+      if (currentQ < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('quiz-question-box').classList.add('hidden');
+      document.getElementById('quiz-result').classList.remove('hidden');
+      document.getElementById('final-score').textContent = `${score}/10`;
+
+      let msg = '';
+      if (score >= 9) {
+        msg = `¡Excelente trabajo, ${studentName}! Dominas muy bien la prevención de delitos informáticos y el COIP.`;
+      } else if (score >= 7) {
+        msg = `¡Muy bien, ${studentName}! Tienes una buena base sobre ciberseguridad y consecuencias penales.`;
+      } else {
+        msg = `Buen intento, ${studentName}. Te recomendamos repasar las secciones de Información y Tipos de Delitos.`;
+      }
+      document.getElementById('result-message').textContent = msg;
+    }
+
+    function downloadCertificatePDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert('No se pudo cargar la librería jsPDF. Verifica tu conexión a internet e intenta de nuevo.');
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+
+      // Fondo claro azulado y marcos institucionales
+      doc.setFillColor(240, 247, 255);
+      doc.rect(0, 0, 297, 210, 'F');
+
+      doc.setDrawColor(11, 37, 89);
+      doc.setLineWidth(4);
+      doc.rect(10, 10, 277, 190);
+
+      doc.setDrawColor(37, 99, 235);
+      doc.setLineWidth(1.2);
+      doc.rect(15, 15, 267, 180);
+
+      // Franja superior azul oscuro
+      doc.setFillColor(11, 37, 89);
+      doc.rect(15, 15, 267, 28, 'F');
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(22);
+      doc.text('CIBERESCUDO  |  CERTIFICADO DE FINALIZACIÓN', 148.5, 33, { align: 'center' });
+
+      // Cuerpo del certificado
+      doc.setTextColor(37, 99, 235);
+      doc.setFontSize(14);
+      doc.text('SE OTORGA EL PRESENTE CERTIFICADO A:', 148.5, 65, { align: 'center' });
+
+      doc.setTextColor(11, 37, 89);
+      doc.setFontSize(30);
+      doc.text(studentName.toUpperCase(), 148.5, 84, { align: 'center' });
+
+      doc.setDrawColor(56, 189, 248);
+      doc.setLineWidth(1);
+      doc.line(60, 90, 237, 90);
+
+      doc.setTextColor(51, 65, 85);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(14);
+      doc.text('Estudiante de 3ro de Bachillerato', 148.5, 103, { align: 'center' });
+
+      doc.setFontSize(13);
+      doc.text(
+        'Por haber completado la evaluación interactiva sobre prevención de delitos informáticos',
+        148.5,
+        118,
+        { align: 'center' }
+      );
+      doc.text(
+        'y consecuencias penales contempladas en el Código Orgánico Integral Penal (COIP).',
+        148.5,
+        126,
+        { align: 'center' }
+      );
+
+      // Recuadro de calificación
+      doc.setFillColor(37, 99, 235);
+      doc.roundedRect(108.5, 138, 80, 24, 4, 4, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text(`CALIFICACIÓN: ${score} / 10`, 148.5, 154, { align: 'center' });
+
+      // Fecha de emisión
+      const fecha = new Date().toLocaleDateString('es-EC', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+      doc.setTextColor(71, 85, 105);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(11);
+      doc.text(`Emitido el ${fecha}`, 148.5, 178, { align: 'center' });
+
+      const safeName = studentName.replace(/[^a-zA-Z0-9_-]/g, '_');
+      doc.save(`Certificado_CiberEscudo_${safeName}.pdf`);
+    }
+
+    function resetQuiz() {
+      document.getElementById('quiz-result').classList.add('hidden');
+      document.getElementById('quiz-start').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
